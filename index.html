@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="Solomon Oluwadunsin Falabake" />
+    <meta
+      name="description"
+      content="RingRush is a fast-paced concentric rotating number-hunt game. Find numbers in sequence across spinning rings before time runs out."
+    />
+    <title>RingRush | Concentric Number Reflex Game</title>
+    <link rel="stylesheet" href="/src/css/normalize.css" />
+    <link rel="stylesheet" href="/src/css/style.css" />
+    <script type="module" src="/src/js/main.js"></script>
+    <script type="module" src="/src/js/lastModified.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="brand">
+        <h1>RingRush</h1>
+        <p class="tagline">Track the spin. Tap in sequence.</p>
+      </div>
+      <div class="level-selector" role="group" aria-label="Select Level">
+        <button type="button" class="level-btn active" data-level="1">
+          Lv 1 (1–40)
+        </button>
+        <button type="button" class="level-btn" data-level="2">
+          Lv 2 (1–50)
+        </button>
+        <button type="button" class="level-btn" data-level="3">
+          Lv 3 (1–60)
+        </button>
+      </div>
+    </header>
+
+    <main class="game-container">
+      <section class="hud" aria-label="Game Status">
+        <div class="hud-card">
+          <span class="hud-label">Find Next</span>
+          <strong id="target-number" class="hud-value accent">1</strong>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">Score</span>
+          <strong id="current-score" class="hud-value">0 / 40</strong>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">Time Left</span>
+          <strong id="time-remaining" class="hud-value">40.0s</strong>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">Best</span>
+          <strong id="best-score" class="hud-value">0</strong>
+        </div>
+      </section>
+
+      <section class="stage-wrapper" aria-label="RingRush Game Board">
+        <div id="game-board" class="game-board">
+          <p class="placeholder-text">Board ready for Card 2</p>
+        </div>
+      </section>
+
+      <section class="controls" aria-label="Game Controls">
+        <button type="button" id="start-btn" class="primary-btn">
+          Start Game
+        </button>
+        <button type="button" id="reset-btn" class="secondary-btn">
+          Reset
+        </button>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        &copy; <span id="current-year"></span> Solomon Oluwadunsin Falabake |
+        RingRush
+      </p>
+      <p id="last-modified" class="last-modified"></p>
+    </footer>
+  </body>
+</html>
