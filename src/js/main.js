@@ -2,6 +2,7 @@ import { LEVELS } from "./config.js";
 import { renderBoard } from "./boardRenderer.js";
 import { RotationEngine } from "./rotationEngine.js";
 import { GameEngine } from "./gameEngine.js";
+import { getBestScore, isLevelCleared, recordRoundResult } from "./storage.js";
 
 const boardEl = document.getElementById("game-board");
 const timerArcEl = document.getElementById("timer-arc-progress");
@@ -9,9 +10,21 @@ const statusBannerEl = document.getElementById("status-banner");
 const targetEl = document.getElementById("target-number");
 const scoreEl = document.getElementById("current-score");
 const timeEl = document.getElementById("time-remaining");
+const bestEl = document.getElementById("best-score");
 const levelButtons = document.querySelectorAll(".level-btn");
 const startBtn = document.getElementById("start-btn");
 const resetBtn = document.getElementById("reset-btn");
+
+const resultModal = document.getElementById("result-modal");
+const modalBadgeEl = document.getElementById("modal-badge");
+const modalTitleEl = document.getElementById("modal-title");
+const modalSubtitleEl = document.getElementById("modal-subtitle");
+const modalScoreEl = document.getElementById("modal-score");
+const modalBestEl = document.getElementById("modal-best");
+const modalTimeEl = document.getElementById("modal-time");
+const modalNextBtn = document.getElementById("modal-next-btn");
+const modalRetryBtn = document.getElementById("modal-retry-btn");
+const modalCloseBtn = document.getElementById("modal-close-btn");
 
 const ARC_RADIUS = 49;
 const ARC_CIRCUMFERENCE = 2 * Math.PI * ARC_RADIUS;
@@ -26,6 +39,24 @@ const gameEngine = new GameEngine(rotationEngine, {
   onStateChange: updateUI,
   onRoundEnd: handleRoundEnd,
 });
+
+function refreshLevelButtons() {
+  levelButtons.forEach((btn) => {
+    const id = Number(btn.dataset.level);
+    const isActive = id === currentLevelId;
+    const cleared = isLevelCleared(id);
+
+    btn.classList.toggle("active", isActive);
+    btn.classList.toggle("is-cleared", cleared);
+    btn.setAttribute("aria-pressed", String(isActive));
+  });
+}
+
+function updateBestScoreDisplay(levelId) {
+  const level = LEVELS[levelId];
+  const best = getBestScore(levelId);
+  bestEl.textContent = `${best} / ${level.maxNumber}`;
+}
 
 function updateTimerArc(timeLeft, duration) {
   const ratio =
@@ -72,25 +103,66 @@ function updateUI(state) {
   }
 }
 
+function openResultModal(result, saved) {
+  const isWin = result.outcome === "won";
+  const hasNextLevel = Boolean(LEVELS[result.levelId + 1]);
+
+  modalBadgeEl.classList.toggle("is-hidden", !saved.isNewBest);
+  modalTitleEl.textContent = isWin
+    ? `Level ${result.levelId} Cleared!`
+    : "Time's Up!";
+  modalTitleEl.classList.toggle("is-win", isWin);
+  modalTitleEl.classList.toggle("is-loss", !isWin);
+
+  modalSubtitleEl.textContent = isWin
+    ? hasNextLevel
+      ? `Sharp eyes! Ready to step up to Level ${result.levelId + 1}?`
+      : "You conquered every RingRush level!"
+    : `You reached number ${result.score} out of ${result.maxNumber}. Try another run!`;
+
+  modalScoreEl.textContent = `${result.score} pts`;
+  modalBestEl.textContent = `${saved.bestScore} pts`;
+  modalTimeEl.textContent = isWin
+    ? `${result.elapsed.toFixed(1)}s`
+    : `${LEVELS[result.levelId].duration.toFixed(1)}s`;
+
+  const showNext = isWin && hasNextLevel;
+  modalNextBtn.classList.toggle("is-hidden", !showNext);
+  modalRetryBtn.className = showNext ? "secondary-btn" : "primary-btn";
+
+  if (!resultModal.open) {
+    resultModal.showModal();
+  }
+}
+
 function handleRoundEnd(result) {
-  if (result.outcome === "won") {
+  const isWin = result.outcome === "won";
+  const saved = recordRoundResult(result.levelId, result.score, isWin);
+
+  updateBestScoreDisplay(result.levelId);
+  refreshLevelButtons();
+
+  if (isWin) {
     statusBannerEl.className = "status-banner is-win";
     statusBannerEl.textContent = `Level ${result.levelId} Complete! Score: ${result.score} pts (${result.elapsed.toFixed(1)}s).`;
   } else {
     statusBannerEl.className = "status-banner is-loss";
     statusBannerEl.textContent = `Time's Up! Final Score: ${result.score} / ${result.maxNumber} pts.`;
   }
+
+  openResultModal(result, saved);
 }
 
 function loadLevel(levelId) {
   currentLevelId = levelId;
   const level = LEVELS[levelId];
 
-  levelButtons.forEach((btn) => {
-    const isActive = Number(btn.dataset.level) === levelId;
-    btn.classList.toggle("active", isActive);
-    btn.setAttribute("aria-pressed", String(isActive));
-  });
+  if (resultModal.open) {
+    resultModal.close();
+  }
+
+  refreshLevelButtons();
+  updateBestScoreDisplay(levelId);
 
   const ringStates = renderBoard(boardEl, level);
   gameEngine.loadLevel(level, ringStates);
@@ -115,7 +187,6 @@ boardEl.addEventListener("click", (event) => {
     btn.setAttribute("aria-disabled", "true");
   } else {
     btn.classList.remove("is-wrong");
-    // Force reflow so rapid wrong clicks replay the shake animation
     void btn.offsetWidth;
     btn.classList.add("is-wrong");
     window.setTimeout(() => {
@@ -143,6 +214,23 @@ levelButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
     loadLevel(Number(btn.dataset.level));
   });
+});
+
+modalRetryBtn.addEventListener("click", () => {
+  loadLevel(currentLevelId);
+  gameEngine.start();
+});
+
+modalNextBtn.addEventListener("click", () => {
+  const nextId = currentLevelId + 1;
+  if (LEVELS[nextId]) {
+    loadLevel(nextId);
+    gameEngine.start();
+  }
+});
+
+modalCloseBtn.addEventListener("click", () => {
+  resultModal.close();
 });
 
 loadLevel(currentLevelId);
