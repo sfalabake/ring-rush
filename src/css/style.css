@@ -358,3 +358,102 @@ body {
     transform: translateX(-3px);
   }
 }
+
+.level-btn.is-cleared::after {
+  content: " ✓";
+  color: var(--accent-hit);
+  font-weight: 700;
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+.result-modal {
+  width: min(90vw, 420px);
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 18px;
+  background: #101626;
+  color: var(--text-primary);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+}
+
+.result-modal::backdrop {
+  background: rgba(4, 7, 15, 0.78);
+  backdrop-filter: blur(4px);
+}
+
+.modal-content {
+  padding: 1.75rem 1.5rem;
+  text-align: center;
+}
+
+.modal-badge {
+  display: inline-block;
+  margin-bottom: 0.65rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(245, 185, 66, 0.18);
+  border: 1px solid var(--accent-gold);
+  color: var(--accent-gold);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.modal-title {
+  font-size: 1.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.modal-title.is-win {
+  color: var(--accent-hit);
+}
+
+.modal-title.is-loss {
+  color: var(--accent-gold);
+}
+
+.modal-subtitle {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  margin-bottom: 1.25rem;
+}
+
+.modal-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.65rem;
+  margin-bottom: 1.4rem;
+}
+
+.modal-stat {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 0.7rem 0.4rem;
+}
+
+.modal-stat-label {
+  display: block;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+}
+
+.modal-stat-value {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+}

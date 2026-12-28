@@ -86,6 +86,50 @@
       </section>
     </main>
 
+    <dialog
+      id="result-modal"
+      class="result-modal"
+      aria-labelledby="modal-title"
+      aria-describedby="modal-subtitle"
+    >
+      <div class="modal-content">
+        <p id="modal-badge" class="modal-badge is-hidden">New Best!</p>
+        <h2 id="modal-title" class="modal-title">Round Complete</h2>
+        <p id="modal-subtitle" class="modal-subtitle"></p>
+
+        <div class="modal-stats">
+          <div class="modal-stat">
+            <span class="modal-stat-label">Score</span>
+            <strong id="modal-score" class="modal-stat-value">0 pts</strong>
+          </div>
+          <div class="modal-stat">
+            <span class="modal-stat-label">Best</span>
+            <strong id="modal-best" class="modal-stat-value">0 pts</strong>
+          </div>
+          <div class="modal-stat">
+            <span class="modal-stat-label">Time</span>
+            <strong id="modal-time" class="modal-stat-value">0.0s</strong>
+          </div>
+        </div>
+
+        <div class="modal-actions">
+          <button
+            type="button"
+            id="modal-next-btn"
+            class="primary-btn is-hidden"
+          >
+            Next Level
+          </button>
+          <button type="button" id="modal-retry-btn" class="primary-btn">
+            Play Again
+          </button>
+          <button type="button" id="modal-close-btn" class="secondary-btn">
+            Close
+          </button>
+        </div>
+      </div>
+    </dialog>
+
     <footer class="site-footer">
       <p>
         &copy; <span id="current-year"></span> Solomon Oluwadunsin Falabake |
