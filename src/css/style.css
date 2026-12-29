@@ -457,3 +457,68 @@ body {
   justify-content: center;
   gap: 0.65rem;
 }
+
+button,
+.number-btn {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.level-btn:focus-visible,
+.primary-btn:focus-visible,
+.secondary-btn:focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+  .site-header {
+    justify-content: center;
+    text-align: center;
+    padding: 0.85rem 1rem;
+  }
+
+  .level-selector {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .game-container {
+    gap: 0.9rem;
+    padding: 0.9rem 0.75rem;
+  }
+
+  .hud {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .hud-card {
+    padding: 0.5rem 0.3rem;
+  }
+
+  .hud-value {
+    font-size: 1rem;
+  }
+
+  .stage-wrapper {
+    width: min(94vw, 420px);
+  }
+
+  .controls {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .primary-btn,
+  .secondary-btn {
+    padding: 0.65rem 1.2rem;
+    font-size: 0.92rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .number-btn.is-wrong .number-label {
+    animation: none;
+  }
+}
