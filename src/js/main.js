@@ -3,6 +3,7 @@ import { renderBoard } from "./boardRenderer.js";
 import { RotationEngine } from "./rotationEngine.js";
 import { GameEngine } from "./gameEngine.js";
 import { getBestScore, isLevelCleared, recordRoundResult } from "./storage.js";
+import { SoundEffects } from "./audio.js";
 
 const boardEl = document.getElementById("game-board");
 const timerArcEl = document.getElementById("timer-arc-progress");
@@ -14,6 +15,7 @@ const bestEl = document.getElementById("best-score");
 const levelButtons = document.querySelectorAll(".level-btn");
 const startBtn = document.getElementById("start-btn");
 const resetBtn = document.getElementById("reset-btn");
+const soundBtn = document.getElementById("sound-btn");
 
 const resultModal = document.getElementById("result-modal");
 const modalBadgeEl = document.getElementById("modal-badge");
@@ -33,12 +35,19 @@ timerArcEl.style.strokeDasharray = `${ARC_CIRCUMFERENCE}`;
 timerArcEl.style.strokeDashoffset = "0";
 
 let currentLevelId = 1;
+let lastWarningSecond = null;
 
+const soundFX = new SoundEffects();
 const rotationEngine = new RotationEngine();
 const gameEngine = new GameEngine(rotationEngine, {
   onStateChange: updateUI,
   onRoundEnd: handleRoundEnd,
 });
+
+function updateSoundButton() {
+  soundBtn.textContent = soundFX.muted ? "Sound: Off" : "Sound: On";
+  soundBtn.setAttribute("aria-pressed", String(soundFX.muted));
+}
 
 function refreshLevelButtons() {
   levelButtons.forEach((btn) => {
@@ -74,6 +83,16 @@ function updateUI(state) {
   scoreEl.textContent = `${state.score} / ${state.maxNumber}`;
   timeEl.textContent = `${state.timeLeft.toFixed(1)}s`;
   updateTimerArc(state.timeLeft, state.duration);
+
+  if (state.status === "running" && state.timeLeft > 0 && state.timeLeft <= 5) {
+    const currentSecond = Math.ceil(state.timeLeft);
+    if (currentSecond !== lastWarningSecond) {
+      lastWarningSecond = currentSecond;
+      soundFX.playTick();
+    }
+  } else if (state.timeLeft > 5) {
+    lastWarningSecond = null;
+  }
 
   boardEl.classList.toggle("is-running", state.status === "running");
   boardEl.classList.toggle("is-paused", state.status === "paused");
@@ -143,9 +162,11 @@ function handleRoundEnd(result) {
   refreshLevelButtons();
 
   if (isWin) {
+    soundFX.playWin();
     statusBannerEl.className = "status-banner is-win";
     statusBannerEl.textContent = `Level ${result.levelId} Complete! Score: ${result.score} pts (${result.elapsed.toFixed(1)}s).`;
   } else {
+    soundFX.playGameOver();
     statusBannerEl.className = "status-banner is-loss";
     statusBannerEl.textContent = `Time's Up! Final Score: ${result.score} / ${result.maxNumber} pts.`;
   }
@@ -155,6 +176,7 @@ function handleRoundEnd(result) {
 
 function loadLevel(levelId) {
   currentLevelId = levelId;
+  lastWarningSecond = null;
   const level = LEVELS[levelId];
 
   if (resultModal.open) {
@@ -182,10 +204,14 @@ boardEl.addEventListener("click", (event) => {
   }
 
   if (result.valid) {
+    if (!result.completed) {
+      soundFX.playHit(clickedNumber, LEVELS[currentLevelId].maxNumber);
+    }
     btn.classList.add("is-found");
     btn.disabled = true;
     btn.setAttribute("aria-disabled", "true");
   } else {
+    soundFX.playMiss();
     btn.classList.remove("is-wrong");
     void btn.offsetWidth;
     btn.classList.add("is-wrong");
@@ -208,6 +234,11 @@ startBtn.addEventListener("click", () => {
 
 resetBtn.addEventListener("click", () => {
   loadLevel(currentLevelId);
+});
+
+soundBtn.addEventListener("click", () => {
+  soundFX.toggleMute();
+  updateSoundButton();
 });
 
 levelButtons.forEach((btn) => {
@@ -233,4 +264,5 @@ modalCloseBtn.addEventListener("click", () => {
   resultModal.close();
 });
 
+updateSoundButton();
 loadLevel(currentLevelId);
